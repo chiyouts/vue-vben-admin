@@ -1,0 +1,35 @@
+/** 徽标颜色集合 */
+export const BadgeVariants = [
+  'default',
+  'destructive',
+  'primary',
+  'success',
+  'warning',
+] as const;
+
+/** 徽标类型集合 */
+export const BadgeTypes = ['dot', 'normal'] as const;
+
+/** 菜单类型集合 */
+export const MenuTypes = [
+  'catalog',
+  'menu',
+  'embedded',
+  'link',
+  'button',
+] as const;
+
+export const LogTypes = [
+  'SYSTEM',
+  'AUTH',
+  'OPERATION',
+  'AUDIT',
+  'SECURITY',
+  'JOB',
+  'API',
+  'DB',
+  'PAYMENT',
+  'MESSAGE',
+  'OSS',
+  'OTHER',
+] as const;

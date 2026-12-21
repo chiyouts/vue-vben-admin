@@ -15,6 +15,7 @@ import {
 import { useAccessStore } from '@vben/stores';
 
 import { ElMessage } from 'element-plus';
+import qs from 'qs';
 
 import { useAuthStore } from '#/store';
 
@@ -24,8 +25,16 @@ const { apiURL } = useAppConfig(import.meta.env, import.meta.env.PROD);
 
 function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   const client = new RequestClient({
+    timeout: 50 * 60 * 1000,
     ...options,
     baseURL,
+    paramsSerializer: (params) => {
+      return qs.stringify(params, {
+        allowDots: true,
+        encode: true,
+        arrayFormat: 'brackets',
+      });
+    },
   });
 
   /**
@@ -52,7 +61,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   async function doRefreshToken() {
     const accessStore = useAccessStore();
     const resp = await refreshTokenApi();
-    const newToken = resp.data;
+    const newToken = resp.data.accessToken;
     accessStore.setAccessToken(newToken);
     return newToken;
   }
@@ -78,7 +87,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
     defaultResponseInterceptor({
       codeField: 'code',
       dataField: 'data',
-      successCode: 0,
+      successCode: 200,
     }),
   );
 

@@ -1,0 +1,31 @@
+{
+  "remark": "Remark",
+  "createdAt": "Created At",
+  "createdBy": "Created By",
+  "updatedAt": "Updated At",
+  "updatedBy": "Updated By",
+  "startTime": "Start Time",
+  "endTime": "End Time",
+  "timeTo": "To",
+  "description": "Description",
+  "operation": "Operation",
+  "status": "Status",
+  "sort": "Sort",
+  "asc": "Asc",
+  "desc": "Desc",
+  "id": "ID",
+  "cache": "Cache",
+  "locked": "Locked",
+  "unlocked": "Unlocked",
+  "keyword": "Keyword",
+  "more": "More",
+  "gender": {
+    "title": "Gender",
+    "secure": "Private",
+    "male": "Male",
+    "female": "Female"
+  },
+  "success": "Success",
+  "error": "Error",
+  "noAccess": "No access"
+}

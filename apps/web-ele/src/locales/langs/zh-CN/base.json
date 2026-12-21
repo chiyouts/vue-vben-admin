@@ -1,0 +1,31 @@
+{
+  "remark": "备注",
+  "createdAt": "创建时间",
+  "createdBy": "创建人",
+  "updatedAt": "更新时间",
+  "updatedBy": "更新人",
+  "startTime": "开始时间",
+  "endTime": "结束时间",
+  "timeTo": "到",
+  "description": "描述",
+  "operation": "操作",
+  "status": "状态",
+  "sort": "排序号",
+  "asc": "升序",
+  "desc": "降序",
+  "id": "标识",
+  "cache": "缓存",
+  "locked": "已锁定",
+  "unlocked": "未锁定",
+  "keyword": "关键字",
+  "more": "更多",
+  "gender": {
+    "title": "性别",
+    "secure": "保密",
+    "male": "男",
+    "female": "女"
+  },
+  "success": "成功",
+  "error": "失败",
+  "noAccess": "无权操作"
+}
