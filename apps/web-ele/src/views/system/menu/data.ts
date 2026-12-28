@@ -88,6 +88,7 @@ export function useColumns(
         attrs: {
           nameField: 'name',
           onClick: onActionClick,
+          visibleOperationLimit: 3,
         },
         name: 'CellOperation',
         options: [
@@ -126,7 +127,7 @@ export function useColumns(
       headerAlign: 'center',
       showOverflow: false,
       title: $t('system.menu.operation'),
-      width: 200,
+      width: 210,
     },
   ];
 }

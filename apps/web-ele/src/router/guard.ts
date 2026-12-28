@@ -1,14 +1,33 @@
 import type { Router } from 'vue-router';
 
+import type { MenuRecordRaw } from '@vben/types';
+
 import { LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 import { useAccessStore, useUserStore } from '@vben/stores';
 import { startProgress, stopProgress } from '@vben/utils';
 
 import { accessRoutes, coreRouteNames } from '#/router/routes';
-import { useAuthStore } from '#/store';
 
 import { generateAccess } from './access';
+
+/**
+ * 递归获取第一个可访问的叶子菜单路径
+ * 优先返回最深层的第一个子菜单，用于登录后默认跳转
+ */
+function getFirstAccessibleMenuPath(
+  menus: MenuRecordRaw[] = [],
+): string | undefined {
+  for (const menu of menus) {
+    if (menu.children && menu.children.length > 0) {
+      const childPath = getFirstAccessibleMenuPath(menu.children);
+      if (childPath) return childPath;
+    } else if (menu.path) {
+      return menu.path;
+    }
+  }
+  return undefined;
+}
 
 /**
  * 通用守卫配置
@@ -23,7 +42,7 @@ function setupCommonGuard(router: Router) {
 
     // 页面加载进度条
     if (!to.meta.loaded && preferences.transition.progress) {
-      void startProgress();
+      startProgress();
     }
     return true;
   });
@@ -35,7 +54,7 @@ function setupCommonGuard(router: Router) {
 
     // 关闭页面加载进度条
     if (preferences.transition.progress) {
-      void stopProgress();
+      stopProgress();
     }
   });
 }
@@ -51,18 +70,29 @@ function setupAccessGuard(router: Router) {
     const authStore = useAuthStore();
 
     // 基本路由，这些路由不需要进入权限拦截
-    if (coreRouteNames.includes(to.name)) {
+    if (coreRouteNames.includes(to.name as string)) {
       if (to.path === LOGIN_PATH && accessStore.accessToken) {
-        return decodeURIComponent(
-          (to.query?.redirect as string) ||
-            userStore.userInfo?.homePath ||
-            preferences.app.defaultHomePath,
+        const redirectQuery = to.query?.redirect as string | undefined;
+        if (redirectQuery) {
+          return decodeURIComponent(redirectQuery);
+        }
+        // 已登录访问登录页：优先跳转接口返回的第一个可访问子菜单
+        if (accessStore.isAccessChecked) {
+          const firstMenuPath = getFirstAccessibleMenuPath(
+            accessStore.accessMenus,
+          );
+          if (firstMenuPath) return firstMenuPath;
+        }
+        return (
+          userStore.userInfo?.homePath || preferences.app.defaultHomePath
         );
       }
       return true;
     }
 
     // accessToken 检查
+    // 注意：这里只检查 token 是否存在，不检查是否过期
+    // 如果 token 过期，API 请求会返回 401，触发生动刷新 token 逻辑
     if (!accessStore.accessToken) {
       // 明确声明忽略权限访问权限，则可以访问
       if (to.meta.ignoreAccess) {
@@ -107,7 +137,16 @@ function setupAccessGuard(router: Router) {
     accessStore.setAccessMenus(accessibleMenus);
     accessStore.setAccessRoutes(accessibleRoutes);
     accessStore.setIsAccessChecked(true);
+
+    // 登录后或访问默认首页时，优先跳转接口返回的第一个可访问子菜单
+    const isDefaultHomeTrigger =
+      to.path === preferences.app.defaultHomePath ||
+      to.path === userInfo.homePath;
+    const firstMenuPath = isDefaultHomeTrigger
+      ? getFirstAccessibleMenuPath(accessibleMenus)
+      : undefined;
     const redirectPath = (from.query.redirect ??
+      firstMenuPath ??
       (to.path === preferences.app.defaultHomePath
         ? userInfo.homePath || preferences.app.defaultHomePath
         : to.fullPath)) as string;

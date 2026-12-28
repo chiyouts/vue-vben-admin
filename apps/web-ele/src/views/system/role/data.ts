@@ -48,13 +48,6 @@ export function useFormSchema(): VbenFormSchema[] {
       label: $t('system.role.setPermissions'),
       modelPropName: 'modelValue',
     },
-    // {
-    //   component: 'Input',
-    //   fieldName: 'reportAuths',
-    //   formItemClass: 'items-start',
-    //   label: 'h5授权',
-    //   modelPropName: 'modelValue',
-    // },
   ];
 }
 

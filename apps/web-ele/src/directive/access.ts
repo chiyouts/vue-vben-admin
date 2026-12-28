@@ -351,7 +351,7 @@ function removeDisabled(
 
   if (el._permission_disabled_handler) {
     SOFT_DISABLED_EVENTS.forEach((eventName) => {
-      el.removeEventListener(eventName, el._permission_disabled_handler, true);
+      el.removeEventListener(eventName, el._permission_disabled_handler!, true);
     });
     delete el._permission_disabled_handler;
   }
